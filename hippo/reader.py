@@ -57,9 +57,17 @@ def load_reverts(folders):
 
 
 def load_claims(folders, chain_by_npi, reverted_ids):
-    """Return claims from known pharmacies, with chain, unit_price and is_revert added."""
+    """Return claims from known pharmacies, each id once, with chain, unit_price and is_revert added."""
     claims = []
+    seen_ids = set()
+    repeated = 0
     for claim in load_json(folders, CLAIM_SCHEMA):
+        # in a stream the same event can arrive twice, and it would count the price twice
+        if claim["id"] in seen_ids:
+            repeated += 1
+            continue
+        seen_ids.add(claim["id"])
+
         if claim["npi"] in chain_by_npi:
             claim["chain"] = chain_by_npi[claim["npi"]]
             claim["quantity"] = float(claim["quantity"])
@@ -67,5 +75,6 @@ def load_claims(folders, chain_by_npi, reverted_ids):
             claim["is_revert"] = claim["id"] in reverted_ids
             claims.append(claim)
 
+    logging.info("%d repeated claims ignored", repeated)
     logging.info("%d claims from known pharmacies", len(claims))
     return claims
