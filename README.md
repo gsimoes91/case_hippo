@@ -19,6 +19,21 @@ The results are written to `output/`:
 - `top_chains.json` (goal 3)
 - `most_prescribed_quantities.json` (goal 4)
 
+## What I found in the data
+
+- 4,085 claims (15%) come from 3 pharmacies that are not in the pharmacy dataset (`0000000000`, `2345678901` and `6789012345`). Together they add up to 53.6 million, which is not in the results.
+- The 3 invalid claims have the same pharmacy, price (159,228.00) and timestamp. Two have no quantity and one has quantity zero. It looks like a problem at the source.
+- 3 revert events appear twice, with the same id and different timestamps.
+- 2 revert events are dated before their claim. They are still counted as reverts, but this should be checked with the source.
+- There are no repeated claims in the sample, but they are ignored if they happen, so the same sale is not counted twice.
+
+## Using the 10 cores
+
+The sample runs in under a second, so I kept a single process and simpler code.
+With more data, I would split the claim files between processes with `multiprocessing`.
+Each process would return partial sums and counts, which are merged at the end
+to calculate the averages.
+
 ## Tests
 
 ```bash
